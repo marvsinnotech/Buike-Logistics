@@ -1,0 +1,6 @@
+{
+  "name": "SwiftRoute Logistics",
+  "description": "Modern courier and logistics booking platform for scheduled parcel collection, business dispatch, and operations management.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
