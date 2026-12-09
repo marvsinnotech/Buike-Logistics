@@ -17,7 +17,7 @@ export function PageHeader({
   onNavigate,
 }: PageHeaderProps) {
   return (
-    <section className="relative overflow-hidden bg-[#020817] text-white pt-20 sm:pt-26 pb-8 sm:pb-14 border-b border-white/10">
+    <section className="relative overflow-hidden bg-[#020817] text-white pt-16 sm:pt-22 pb-8 sm:pb-14 border-b border-white/10">
       <div
         aria-hidden="true"
         className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_20%_25%,rgba(37,99,235,0.22),transparent_55%)]"

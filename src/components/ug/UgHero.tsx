@@ -73,7 +73,7 @@ export function UgHero({
   return (
     <section
       id="hero"
-      className="relative min-h-[100svh] flex flex-col justify-between overflow-hidden bg-[#020817] text-white pt-16 sm:pt-24"
+      className="relative min-h-[100svh] flex flex-col justify-between overflow-hidden bg-[#020817] text-white pt-14 sm:pt-20"
     >
       {/* Background Video + Dark Navy Fallback */}
       <motion.div
