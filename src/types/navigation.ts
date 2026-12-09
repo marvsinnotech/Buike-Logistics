@@ -47,3 +47,36 @@ export function resolveAppRoute(pathname: string): AppRoute {
       return '/';
   }
 }
+
+export function getPageTitle(
+  route: AppRoute,
+  businessName: string = 'Buike Logistics'
+): string {
+  switch (route) {
+    case '/services':
+      return `Delivery Services — ${businessName}`;
+    case '/why-us':
+      return `Why Choose Us — ${businessName}`;
+    case '/how-it-works':
+      return `How It Works — ${businessName}`;
+    case '/about':
+      return `About Us — ${businessName}`;
+    case '/book':
+      return `Book a Delivery — ${businessName}`;
+    case '/portal':
+      return `Track Shipment — ${businessName}`;
+    case '/contact':
+      return `Contact & Hours — ${businessName}`;
+    case '/admin':
+      return `Admin Console — ${businessName}`;
+    case '/':
+    default:
+      return `${businessName} — Delivering More Than Packages, Delivering Peace of Mind`;
+  }
+}
+
+export function readServiceIdFromLocation(): string | null {
+  if (typeof window === 'undefined') return null;
+  const value = new URLSearchParams(window.location.search).get('service');
+  return value && value.trim().length > 0 ? value.trim() : null;
+}

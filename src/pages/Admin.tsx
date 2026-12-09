@@ -50,3 +50,5 @@ export function Admin({
     />
   );
 }
+
+export default Admin;

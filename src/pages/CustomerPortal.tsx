@@ -1096,3 +1096,5 @@ export function CustomerPortal({ businessName, onNavigate }: CustomerPortalProps
     </>
   );
 }
+
+export default CustomerPortal;

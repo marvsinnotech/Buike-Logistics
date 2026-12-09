@@ -27,13 +27,16 @@ const PUBLIC_CATALOG_TABLES = new Set([
   'reconnect',
 ]);
 
-export function usePublicLogisticsData(): PublicLogisticsState {
+export function usePublicLogisticsData(
+  options: { enabled?: boolean } = {}
+): PublicLogisticsState {
+  const { enabled = true } = options;
   const [configured, setConfigured] = useState<boolean>(true);
   const [services, setServices] = useState<Service[]>([]);
   const [businessHours, setBusinessHours] = useState<BusinessHour[]>([]);
   const [blockedDates, setBlockedDates] = useState<BlockedDate[]>([]);
   const [settings, setSettings] = useState<BusinessSettings | null>(null);
-  const [loading, setLoading] = useState<boolean>(true);
+  const [loading, setLoading] = useState<boolean>(enabled);
   const [error, setError] = useState<string | null>(null);
 
   const loadData = useCallback(async (silent = false) => {
@@ -65,16 +68,21 @@ export function usePublicLogisticsData(): PublicLogisticsState {
   }, []);
 
   useEffect(() => {
+    if (!enabled) {
+      setLoading(false);
+      return;
+    }
     loadData(false);
-  }, [loadData]);
+  }, [enabled, loadData]);
 
   useEffect(() => {
+    if (!enabled) return;
     return subscribePublicRealtime((event) => {
       if (PUBLIC_CATALOG_TABLES.has(event.table)) {
         loadData(true);
       }
     });
-  }, [loadData]);
+  }, [enabled, loadData]);
 
   const refetch = useCallback(() => loadData(false), [loadData]);
 

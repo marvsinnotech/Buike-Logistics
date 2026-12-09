@@ -89,9 +89,9 @@ export function Preloader({
           initial={{ opacity: 1 }}
           exit={{ opacity: 0, scale: 1.015 }}
           transition={{ duration: 0.55, ease: [0.16, 1, 0.3, 1] }}
-          className="fixed inset-0 z-[100] flex items-center justify-center bg-[#020817] overflow-hidden select-none"
+          className="fixed inset-0 z-[100] w-full h-[100dvh] min-h-[100svh] flex items-center justify-center bg-[#020817] overflow-hidden select-none"
         >
-          {/* Ambient navy/blue/orange depth backdrop */}
+          {/* Ambient navy/blue/orange depth backdrop (fallback while video buffers) */}
           <div
             aria-hidden="true"
             className="absolute inset-0 pointer-events-none bg-[radial-gradient(circle_at_50%_48%,rgba(37,99,235,0.16),rgba(2,8,23,0.94)_70%)]"
@@ -101,24 +101,22 @@ export function Preloader({
             className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_72%_32%,rgba(234,88,12,0.10),transparent_55%)]"
           />
 
-          {/* Video stage: preserves full animation artwork across portrait & landscape viewports */}
+          {/* Video stage: adapts and fills 100% of mobile, tablet, and laptop screens */}
           {!videoFailed ? (
-            <div className="relative z-10 w-full h-full flex items-center justify-center p-0 sm:p-4">
-              <video
-                ref={videoRef}
-                autoPlay
-                muted
-                playsInline
-                preload="auto"
-                disablePictureInPicture
-                onTimeUpdate={handleTimeUpdate}
-                onEnded={dismiss}
-                onError={handleVideoError}
-                className="w-full h-full max-w-[1440px] max-h-[100svh] object-contain"
-              >
-                <source src={PRELOADER_VIDEO_URL} type="video/mp4" />
-              </video>
-            </div>
+            <video
+              ref={videoRef}
+              autoPlay
+              muted
+              playsInline
+              preload="auto"
+              disablePictureInPicture
+              onTimeUpdate={handleTimeUpdate}
+              onEnded={dismiss}
+              onError={handleVideoError}
+              className="absolute inset-0 z-10 w-full h-full object-cover object-center"
+            >
+              <source src={PRELOADER_VIDEO_URL} type="video/mp4" />
+            </video>
           ) : (
             <div className="relative z-10 flex flex-col items-center gap-3 text-center px-6">
               <p className="font-display text-lg sm:text-2xl font-bold tracking-tight text-white">
@@ -131,8 +129,8 @@ export function Preloader({
           )}
 
           {/* Subtle bottom progress hairline */}
-          <div className="absolute inset-x-0 bottom-0 z-20 px-4 sm:px-8 pb-5 sm:pb-7 flex items-center justify-center pointer-events-none">
-            <div className="w-full max-w-xs h-[2px] rounded-full bg-white/15 overflow-hidden">
+          <div className="absolute inset-x-0 bottom-0 z-20 px-4 sm:px-8 pt-6 pb-[max(1.25rem,env(safe-area-inset-bottom))] bg-gradient-to-t from-[#020817]/45 to-transparent flex items-center justify-center pointer-events-none">
+            <div className="w-full max-w-xs h-[2px] rounded-full bg-white/20 overflow-hidden">
               <div
                 className="h-full w-full origin-left bg-gradient-to-r from-[#2563EB] via-[#3B82F6] to-[#F97316] transition-transform duration-150 ease-out"
                 style={{ transform: `scaleX(${progress})` }}
