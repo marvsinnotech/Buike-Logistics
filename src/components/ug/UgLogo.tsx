@@ -41,8 +41,8 @@ export function UgLogo({
           alt={`${brandName} logo`}
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
-          className={`w-auto object-contain shrink-0 transition-transform duration-200 group-hover:scale-[1.03] ${
-            compact ? 'h-5 sm:h-6' : 'h-7 sm:h-9'
+          className={`object-contain shrink-0 transition-transform duration-200 group-hover:scale-[1.03] ${
+            compact ? 'w-[50px] h-[50px] mt-[7px]' : 'w-auto h-7 sm:h-9'
           }`}
         />
       ) : (

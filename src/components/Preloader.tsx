@@ -1,8 +1,11 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { AnimatePresence, motion } from 'motion/react';
 
-const PRELOADER_VIDEO_URL =
+const PRELOADER_DESKTOP_VIDEO_URL =
   'https://res.cloudinary.com/w71qyvx6/video/upload/v1796520730/Website_loading_animation_sequence_f526a312_g9ofn0.mp4';
+
+const PRELOADER_MOBILE_VIDEO_URL =
+  'https://res.cloudinary.com/w71qyvx6/video/upload/v1796781031/Website_loading_animation_design_6ce05fe0_p8jcsk.mp4';
 
 interface PreloaderProps {
   brandName?: string;
@@ -16,8 +19,17 @@ export function Preloader({
   const [visible, setVisible] = useState(true);
   const [videoFailed, setVideoFailed] = useState(false);
   const [progress, setProgress] = useState(0);
+  const [isMobileViewport, setIsMobileViewport] = useState(() =>
+    typeof window !== 'undefined'
+      ? window.matchMedia('(max-width: 767px)').matches
+      : false
+  );
   const videoRef = useRef<HTMLVideoElement | null>(null);
   const completedRef = useRef(false);
+
+  const activeVideoUrl = isMobileViewport
+    ? PRELOADER_MOBILE_VIDEO_URL
+    : PRELOADER_DESKTOP_VIDEO_URL;
 
   const dismiss = useCallback(() => {
     if (completedRef.current) return;
@@ -26,13 +38,22 @@ export function Preloader({
   }, []);
 
   useEffect(() => {
+    const mobileQuery = window.matchMedia('(max-width: 767px)');
+    const handleViewportChange = (event: MediaQueryListEvent) => {
+      setIsMobileViewport(event.matches);
+    };
+    setIsMobileViewport(mobileQuery.matches);
+    mobileQuery.addEventListener('change', handleViewportChange);
+
     // Respect user reduced-motion preference by skipping the intro video
     const reducedMotionQuery = window.matchMedia(
       '(prefers-reduced-motion: reduce)'
     );
     if (reducedMotionQuery.matches) {
       dismiss();
-      return;
+      return () => {
+        mobileQuery.removeEventListener('change', handleViewportChange);
+      };
     }
 
     // Safety cap so visitors are never blocked if network or autoplay stalls
@@ -40,22 +61,25 @@ export function Preloader({
       dismiss();
     }, 7500);
 
-    const videoEl = videoRef.current;
-    if (videoEl) {
-      videoEl.muted = true;
-      const playPromise = videoEl.play();
-      if (playPromise && typeof playPromise.catch === 'function') {
-        playPromise.catch(() => {
-          // If browser blocks autoplay, finish cleanly after a brief beat
-          window.setTimeout(dismiss, 900);
-        });
-      }
-    }
-
     return () => {
+      mobileQuery.removeEventListener('change', handleViewportChange);
       window.clearTimeout(maxTimeout);
     };
   }, [dismiss]);
+
+  useEffect(() => {
+    if (!visible || videoFailed) return;
+    const videoEl = videoRef.current;
+    if (!videoEl) return;
+    videoEl.muted = true;
+    const playPromise = videoEl.play();
+    if (playPromise && typeof playPromise.catch === 'function') {
+      playPromise.catch(() => {
+        // If browser blocks autoplay, finish cleanly after a brief beat
+        window.setTimeout(dismiss, 900);
+      });
+    }
+  }, [activeVideoUrl, dismiss, videoFailed, visible]);
 
   useEffect(() => {
     if (!visible) return;
@@ -101,10 +125,12 @@ export function Preloader({
             className="absolute inset-0 pointer-events-none bg-[radial-gradient(ellipse_at_72%_32%,rgba(234,88,12,0.10),transparent_55%)]"
           />
 
-          {/* Video stage: adapts and fills 100% of mobile, tablet, and laptop screens */}
+          {/* Video stage: mobile uses dedicated mobile video, tablet/laptop use desktop video */}
           {!videoFailed ? (
             <video
+              key={activeVideoUrl}
               ref={videoRef}
+              src={activeVideoUrl}
               autoPlay
               muted
               playsInline
@@ -114,9 +140,7 @@ export function Preloader({
               onEnded={dismiss}
               onError={handleVideoError}
               className="absolute inset-0 z-10 w-full h-full object-cover object-center"
-            >
-              <source src={PRELOADER_VIDEO_URL} type="video/mp4" />
-            </video>
+            />
           ) : (
             <div className="relative z-10 flex flex-col items-center gap-3 text-center px-6">
               <p className="font-display text-lg sm:text-2xl font-bold tracking-tight text-white">
