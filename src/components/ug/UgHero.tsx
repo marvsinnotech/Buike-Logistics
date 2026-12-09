@@ -11,7 +11,7 @@ import {
 import { UgVideoModal } from './UgVideoModal';
 
 const HERO_VIDEO_URL =
-  'https://res.cloudinary.com/w71qyvx6/video/upload/v1796516776/Truck_driving_along_road_692a8474_dtfbnn.mp4';
+  'https://res.cloudinary.com/w71qyvx6/video/upload/v1796782850/Untitled_Scene_12-09_02_14_42_20261209031842_hbbwuo.mp4';
 const HERO_POSTER_FALLBACK = '/src/assets/images/hero_logistics_fleet_1796448660055.jpg';
 
 const HERO_FEATURES = [

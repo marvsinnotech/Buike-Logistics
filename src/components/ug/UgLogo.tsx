@@ -42,7 +42,9 @@ export function UgLogo({
           referrerPolicy="no-referrer"
           onError={() => setImgError(true)}
           className={`object-contain shrink-0 transition-transform duration-200 group-hover:scale-[1.03] ${
-            compact ? 'w-[50px] h-[50px] mt-[7px]' : 'w-auto h-7 sm:h-9'
+            compact
+              ? 'w-[50px] h-[50px] -my-2 drop-shadow-[0_2px_6px_rgba(2,8,23,0.16)]'
+              : 'w-auto h-7 sm:h-9'
           }`}
         />
       ) : (
