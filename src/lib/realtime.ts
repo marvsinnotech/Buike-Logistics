@@ -5,6 +5,43 @@ export interface RealtimeSyncEvent {
   timestamp: number;
 }
 
+interface ConnectedPayload {
+  connected?: boolean;
+  mode?: 'stream' | 'serverless';
+  timestamp?: number;
+}
+
+function startPollingSync(
+  scope: 'public' | 'customer' | 'admin',
+  scheduleSync: (event: RealtimeSyncEvent) => void,
+  intervalMs: number = 15000
+): () => void {
+  const trigger = () => {
+    scheduleSync({
+      scope,
+      table: 'reconnect',
+      timestamp: Date.now(),
+    });
+  };
+
+  const timer = setInterval(trigger, intervalMs);
+  const onFocus = () => trigger();
+  const onVisibility = () => {
+    if (document.visibilityState === 'visible') {
+      trigger();
+    }
+  };
+
+  window.addEventListener('focus', onFocus);
+  document.addEventListener('visibilitychange', onVisibility);
+
+  return () => {
+    clearInterval(timer);
+    window.removeEventListener('focus', onFocus);
+    document.removeEventListener('visibilitychange', onVisibility);
+  };
+}
+
 export function subscribePublicRealtime(
   onSync: (event: RealtimeSyncEvent) => void
 ): () => void {
@@ -16,6 +53,7 @@ export function subscribePublicRealtime(
   let hasConnectedOnce = false;
   let source: EventSource | null = null;
   let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+  let stopPolling: (() => void) | null = null;
 
   const scheduleSync = (event: RealtimeSyncEvent) => {
     if (closed) return;
@@ -27,7 +65,23 @@ export function subscribePublicRealtime(
 
   source = new EventSource('/api/realtime/public');
 
-  source.addEventListener('connected', () => {
+  source.addEventListener('connected', (rawEvent) => {
+    let payload: ConnectedPayload = {};
+    try {
+      payload = JSON.parse((rawEvent as MessageEvent).data) as ConnectedPayload;
+    } catch {
+      payload = {};
+    }
+
+    if (payload.mode === 'serverless') {
+      source?.close();
+      source = null;
+      if (!stopPolling && !closed) {
+        stopPolling = startPollingSync('public', scheduleSync);
+      }
+      return;
+    }
+
     if (hasConnectedOnce) {
       scheduleSync({
         scope: 'public',
@@ -51,6 +105,7 @@ export function subscribePublicRealtime(
     closed = true;
     if (debounceTimer) clearTimeout(debounceTimer);
     source?.close();
+    stopPolling?.();
   };
 }
 
@@ -72,6 +127,7 @@ export function subscribeAuthenticatedRealtime(
   let controller: AbortController | null = null;
   let reconnectTimer: ReturnType<typeof setTimeout> | null = null;
   let debounceTimer: ReturnType<typeof setTimeout> | null = null;
+  let stopPolling: (() => void) | null = null;
 
   const scheduleSync = (event: RealtimeSyncEvent) => {
     if (closed) return;
@@ -107,6 +163,7 @@ export function subscribeAuthenticatedRealtime(
       const reader = response.body.getReader();
       const decoder = new TextDecoder();
       let buffer = '';
+      let switchedToPolling = false;
 
       while (!closed) {
         const { done, value } = await reader.read();
@@ -137,6 +194,22 @@ export function subscribeAuthenticatedRealtime(
           const rawData = dataLines.join('\n');
 
           if (eventType === 'connected') {
+            let payload: ConnectedPayload = {};
+            try {
+              payload = JSON.parse(rawData) as ConnectedPayload;
+            } catch {
+              payload = {};
+            }
+
+            if (payload.mode === 'serverless') {
+              switchedToPolling = true;
+              await reader.cancel().catch(() => {});
+              if (!stopPolling && !closed) {
+                stopPolling = startPollingSync(scope, scheduleSync);
+              }
+              return;
+            }
+
             if (hasConnectedOnce) {
               scheduleSync({
                 scope,
@@ -156,7 +229,7 @@ export function subscribeAuthenticatedRealtime(
         }
       }
 
-      if (!closed) {
+      if (!closed && !switchedToPolling) {
         throw new Error('Realtime stream ended');
       }
     } catch {
@@ -174,5 +247,6 @@ export function subscribeAuthenticatedRealtime(
     if (reconnectTimer) clearTimeout(reconnectTimer);
     if (debounceTimer) clearTimeout(debounceTimer);
     controller?.abort();
+    stopPolling?.();
   };
 }
