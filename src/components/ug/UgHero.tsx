@@ -5,10 +5,8 @@ import {
   Clock,
   FileText,
   Map,
-  Play,
   ShieldCheck,
 } from 'lucide-react';
-import { UgVideoModal } from './UgVideoModal';
 
 const HERO_VIDEO_URL =
   'https://res.cloudinary.com/w71qyvx6/video/upload/v1796782850/Untitled_Scene_12-09_02_14_42_20261209031842_hbbwuo.mp4';
@@ -54,7 +52,6 @@ export function UgHero({
   onTrackOrder,
   onExploreServices,
 }: UgHeroProps) {
-  const [videoOpen, setVideoOpen] = useState(false);
   const [videoFailed, setVideoFailed] = useState(false);
   const videoRef = useRef<HTMLVideoElement | null>(null);
 
@@ -188,17 +185,6 @@ export function UgHero({
                     Explore Services
                   </button>
                 ) : null}
-
-                <button
-                  type="button"
-                  onClick={() => setVideoOpen(true)}
-                  className="group inline-flex items-center justify-start gap-2 py-1.5 px-2.5 sm:px-1 text-[11px] sm:text-xs font-bold uppercase tracking-[0.08em] text-white hover:text-[#FB923C] bg-white/[0.05] sm:bg-transparent border border-white/12 sm:border-transparent rounded-xl transition-colors duration-200 whitespace-nowrap shrink-0 cursor-pointer focus-visible:outline-2 focus-visible:outline-offset-4 focus-visible:outline-[#FB923C]"
-                >
-                  <span className="w-7 h-7 sm:w-10 sm:h-10 rounded-full border border-[#FB923C]/65 group-hover:border-[#FB923C] group-hover:bg-[#EA580C]/20 flex items-center justify-center transition-all duration-200 shrink-0">
-                    <Play className="w-3 h-3 sm:w-3.5 sm:h-3.5 text-[#FB923C] fill-[#FB923C] ml-0.5" />
-                  </span>
-                  <span>WATCH VIDEO</span>
-                </button>
               </motion.div>
             </div>
           </div>
@@ -256,14 +242,6 @@ export function UgHero({
           </div>
         </div>
       </div>
-
-      <UgVideoModal
-        brandName={brandName}
-        open={videoOpen}
-        onClose={() => setVideoOpen(false)}
-        videoSrc={HERO_VIDEO_URL}
-        posterSrc={HERO_POSTER_FALLBACK}
-      />
     </section>
   );
 }
